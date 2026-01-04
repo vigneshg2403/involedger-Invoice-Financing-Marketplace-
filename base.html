@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}InvoLedger{% endblock %} - Decentralized Invoice Financing</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">🔗</span>
+                <span class="logo-text">InvoLedger</span>
+            </div>
+            
+            {% if session.get('logged_in') %}
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                {% if session.get('user_type') == 'msme' %}
+                <li><a href="/msme/dashboard">My Dashboard</a></li>
+                <li><a href="/msme/create-invoice">Create Invoice</a></li>
+                {% elif session.get('user_type') == 'investor' %}
+                <li><a href="/investor/dashboard">My Dashboard</a></li>
+                <li><a href="/marketplace">Marketplace</a></li>
+                <li><a href="/investor/portfolio">Portfolio</a></li>
+                {% endif %}
+            </ul>
+            
+            <div class="nav-actions">
+                <button class="wallet-btn" id="walletBtn" onclick="toggleWalletModal()">
+                    <span id="walletStatus">Connect Wallet</span>
+                </button>
+                <div class="user-menu">
+                    <span class="user-name">{{ session.get('username', 'User') }}</span>
+                    <span class="user-type-badge">{{ session.get('user_type', '').upper() }}</span>
+                    <a href="/logout" class="logout-btn">Logout</a>
+                </div>
+            </div>
+            {% else %}
+            <div class="nav-actions">
+                <a href="/login" class="btn-secondary">Login</a>
+                <a href="/register" class="btn-primary">Register</a>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        {{ message }}
+                        <button onclick="this.parentElement.remove()" class="flash-close">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Wallet Connection Modal -->
+    <div id="walletModal" class="modal">
+        <div class="modal-content wallet-modal">
+            <div class="modal-header">
+                <h3>Connect Your Wallet</h3>
+                <button class="close-btn" onclick="toggleWalletModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="wallet-info" id="walletInfo">
+                    <p class="info-text">Connect your blockchain wallet to start using InvoLedger</p>
+                    
+                    <div class="wallet-options">
+                        <button class="wallet-option" onclick="connectMetaMask()">
+                            <span class="wallet-icon">🦊</span>
+                            <span class="wallet-name">MetaMask</span>
+                        </button>
+                        <button class="wallet-option" onclick="connectWalletConnect()">
+                            <span class="wallet-icon">🔗</span>
+                            <span class="wallet-name">WalletConnect</span>
+                        </button>
+                        <button class="wallet-option" onclick="connectCoinbase()">
+                            <span class="wallet-icon">💼</span>
+                            <span class="wallet-name">Coinbase Wallet</span>
+                        </button>
+                        <button class="wallet-option" onclick="simulateWallet()">
+                            <span class="wallet-icon">🧪</span>
+                            <span class="wallet-name">Simulate (Demo)</span>
+                        </button>
+                    </div>
+
+                    <div id="connectedWallet" style="display: none;">
+                        <div class="connected-info">
+                            <div class="check-icon">✓</div>
+                            <h4>Wallet Connected</h4>
+                            <div class="wallet-address" id="displayWalletAddress"></div>
+                            <div class="network-info">
+                                <span class="network-badge" id="networkBadge">Polygon Mumbai</span>
+                            </div>
+                            <button class="btn-secondary" onclick="disconnectWallet()">Disconnect</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>InvoLedger</h4>
+                <p>Decentralized Invoice Financing Marketplace</p>
+            </div>
+            <div class="footer-section">
+                <h4>Blockchain Network</h4>
+                <p>Powered by Polygon</p>
+                <p>Smart Contract Verified ✓</p>
+            </div>
+            <div class="footer-section">
+                <h4>Security</h4>
+                <p>Audited by CertiK</p>
+                <p>Encrypted Transactions</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 InvoLedger. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/wallet.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/blockchain.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

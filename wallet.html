@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html><head><title>Wallet - Involedger</title><link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}"></head>
+<body>
+<nav><div class="logo">🔗 Involedger</div><ul class="nav-links"><li><a onclick="goToDashboard()">Dashboard</a></li><li><a href="/wallet">Wallet</a></li><li><a href="/marketplace">Marketplace</a></li><li><a onclick="logout()">Logout</a></li></ul></nav>
+<div class="container">
+<div class="card"><h2 style="color:#00ff88">Blockchain Wallet</h2><div id="wallet-info"></div></div>
+<div class="card"><h3 style="color:#00ff88">Recent Transactions</h3><div id="transactions"></div></div>
+</div>
+<script>
+async function loadWallet(){const r=await fetch('/api/check-session');const d=await r.json();if(!d.logged_in)window.location.href='/login';const wr=await fetch('/api/wallet-info');const wd=await wr.json();if(wd.success){document.getElementById('wallet-info').innerHTML='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem"><div><h4>Address</h4><p style="color:#00ff88;font-family:monospace">'+wd.wallet.address+'</p></div><div><h4>Balance</h4><p style="color:#00ff88;font-size:1.5rem">'+wd.wallet.balance.toFixed(2)+' ETH</p></div><div><h4>Type</h4><p style="color:#00ccff">'+wd.wallet.type.toUpperCase()+'</p></div><div><h4>Nonce</h4><p style="color:#00ccff">'+wd.wallet.nonce+'</p></div></div>';document.getElementById('transactions').innerHTML=wd.transactions.map(tx=>'<div style="background:rgba(0,255,136,0.1);padding:1rem;margin:0.5rem 0;border-radius:8px"><p><strong>'+tx.type+'</strong></p><p style="font-family:monospace;font-size:0.9rem">'+tx.tx_hash+'</p><p style="color:#a0a0a0">Block #'+tx.block_number+'</p></div>').join('');}}
+async function logout(){await fetch('/api/logout',{method:'POST'});window.location.href='/';}
+async function goToDashboard(){const r=await fetch('/api/check-session');const d=await r.json();window.location.href=d.user_type==='msme'?'/msme-dashboard':'/investor-dashboard';}
+loadWallet();
+</script></body></html>

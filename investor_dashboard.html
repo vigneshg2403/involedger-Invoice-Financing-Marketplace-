@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html><head><title>Investor Dashboard - Involedger</title><link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}"></head>
+<body>
+<nav><div class="logo">🔗 Involedger</div><ul class="nav-links"><li><a href="/investor-dashboard">Dashboard</a></li><li><a href="/wallet">Wallet</a></li><li><a href="/marketplace">Marketplace</a></li><li><a onclick="logout()">Logout</a></li></ul><div id="wallet-display" style="color:#00ff88"></div></nav>
+<div class="container">
+<div class="card"><h2 style="color:#00ff88">Investor Dashboard</h2><div id="user-info"></div><div id="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem"></div></div>
+<div class="card"><h3 style="color:#00ff88">Your Investments</h3><div id="investments" class="grid"></div></div>
+</div>
+<script>
+async function loadDashboard(){const r=await fetch('/api/check-session');const d=await r.json();if(!d.logged_in)window.location.href='/login';document.getElementById('wallet-display').textContent=d.wallet_address.substring(0,10)+'...';document.getElementById('user-info').innerHTML='<p>Welcome, '+d.full_name+'</p>';loadInvestments();}
+async function loadInvestments(){const r=await fetch('/api/my-investments');const d=await r.json();if(d.success){const total=d.investments.reduce((s,i)=>s+i.amount,0);const returns=d.investments.reduce((s,i)=>s+i.expected_return,0);document.getElementById('stats').innerHTML='<div style="background:rgba(0,255,136,0.1);padding:1rem;border-radius:8px"><h4>Total Invested</h4><p style="color:#00ff88;font-size:1.5rem">'+total.toFixed(2)+' ETH</p></div><div style="background:rgba(0,204,255,0.1);padding:1rem;border-radius:8px"><h4>Exp. Returns</h4><p style="color:#00ccff;font-size:1.5rem">'+returns.toFixed(2)+' ETH</p></div><div style="background:rgba(255,204,0,0.1);padding:1rem;border-radius:8px"><h4>Investments</h4><p style="color:#ffcc00;font-size:1.5rem">'+d.investments.length+'</p></div>';document.getElementById('investments').innerHTML=d.investments.map(inv=>'<div class="invoice-card"><h4>'+inv.invoice_number+'</h4><p>NFT #'+inv.nft_id+'</p><p>Invested: '+inv.amount+' ETH</p><p>Expected: '+inv.expected_return.toFixed(2)+' ETH</p><p>Status: '+inv.status+'</p></div>').join('');}}
+async function logout(){await fetch('/api/logout',{method:'POST'});window.location.href='/';}
+loadDashboard();
+</script></body></html>

@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}Create Invoice - InvoLedger{% endblock %}
+
+{% block content %}
+<div class="create-invoice-container">
+    <div class="page-header">
+        <h1>Create New Invoice NFT</h1>
+        <p>Tokenize your invoice on the blockchain</p>
+    </div>
+
+    <form method="POST" action="/msme/create-invoice" id="invoiceForm" class="invoice-form">
+        <!-- Step Indicator -->
+        <div class="steps-indicator">
+            <div class="step active" data-step="1">
+                <div class="step-number">1</div>
+                <div class="step-label">Invoice Details</div>
+            </div>
+            <div class="step" data-step="2">
+                <div class="step-number">2</div>
+                <div class="step-label">Buyer Information</div>
+            </div>
+            <div class="step" data-step="3">
+                <div class="step-number">3</div>
+                <div class="step-label">Review & Mint</div>
+            </div>
+        </div>
+
+        <!-- Step 1: Invoice Details -->
+        <div class="form-step active" data-step="1">
+            <h2>Invoice Details</h2>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="invoice_number">Invoice Number *</label>
+                    <input type="text" id="invoice_number" name="invoice_number" required 
+                           placeholder="INV-2025-001">
+                    <small class="form-hint">Unique identifier for this invoice</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="invoice_date">Invoice Date *</label>
+                    <input type="date" id="invoice_date" name="invoice_date" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="amount">Invoice Amount (ETH) *</label>
+                    <input type="number" id="amount" name="amount" step="0.01" required 
+                           placeholder="10.50" min="0.01">
+                    <small class="form-hint">Amount you want to finance</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="due_date">Due Date *</label>
+                    <input type="date" id="due_date" name="due_date" required>
+                    <small class="form-hint">When the buyer should pay</small>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description *</label>
+                <textarea id="description" name="description" rows="4" required
+                          placeholder="Describe the goods/services provided..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Invoice Category *</label>
+                <select id="category" name="category" required>
+                    <option value="">Select category</option>
+                    <option value="goods">Goods Supply</option>
+                    <option value="services">Services</option>
+                    <option value="manufacturing">Manufacturing</option>
+                    <option value="consulting">Consulting</option>
+                    <option value="technology">Technology</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Step 2: Buyer Information -->
+        <div class="form-step" data-step="2">
+            <h2>Buyer Information</h2>
+            
+            <div class="form-group">
+                <label for="buyer_name">Buyer Company Name *</label>
+                <input type="text" id="buyer_name" name="buyer_name" required 
+                       placeholder="ABC Corporation">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="buyer_email">Buyer Email</label>
+                    <input type="email" id="buyer_email" name="buyer_email" 
+                           placeholder="contact@buyer.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="buyer_phone">Buyer Phone</label>
+                    <input type="tel" id="buyer_phone" name="buyer_phone" 
+                           placeholder="+1234567890">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="buyer_address">Buyer Address</label>
+                <textarea id="buyer_address" name="buyer_address" rows="3"
+                          placeholder="Company address..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="buyer_tax_id">Buyer Tax ID / Registration Number</label>
+                <input type="text" id="buyer_tax_id" name="buyer_tax_id" 
+                       placeholder="Tax ID or Business Registration">
+            </div>
+
+            <div class="form-group">
+                <label for="payment_terms">Payment Terms</label>
+                <select id="payment_terms" name="payment_terms">
+                    <option value="net_30">Net 30 Days</option>
+                    <option value="net_45">Net 45 Days</option>
+                    <option value="net_60">Net 60 Days</option>
+                    <option value="net_90">Net 90 Days</option>
+                    <option value="custom">Custom</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Step 3: Review & Mint -->
+        <div class="form-step" data-step="3">
+            <h2>Review & Mint NFT</h2>
+            
+            <div class="review-card">
+                <h3>Invoice Summary</h3>
+                <div class="review-grid">
+                    <div class="review-item">
+                        <span class="review-label">Invoice Number:</span>
+                        <span class="review-value" id="review_invoice_number"></span>
+                    </div>
+                    <div class="review-item">
+                        <span class="review-label">Amount:</span>
+                        <span class="review-value" id="review_amount"></span>
+                    </div>
+                    <div class="review-item">
+                        <span class="review-label">Buyer:</span>
+                        <span class="review-value" id="review_buyer"></span>
+                    </div>
+                    <div class="review-item">
+                        <span class="review-label">Due Date:</span>
+                        <span class="review-value" id="review_due_date"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="blockchain-info-card">
+                <div class="info-icon">🔗</div>
+                <div class="info-content">
+                    <h3>Blockchain Transaction</h3>
+                    <p>This invoice will be minted as an NFT on the Polygon network. The transaction will:</p>
+                    <ul>
+                        <li>✓ Create an ERC-721 token with unique ID</li>
+                        <li>✓ Store invoice metadata on-chain (immutable)</li>
+                        <li>✓ Assign ownership to your wallet</li>
+                        <li>✓ Enable marketplace listing</li>
+                    </ul>
+                    <p class="info-note"><strong>Gas Fee:</strong> ~0.001 ETH (estimated)</p>
+                </div>
+            </div>
+
+            <div class="consent-section">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="blockchain_consent" required>
+                    I understand this will create a blockchain transaction and consent to mint this invoice as an NFT
+                </label>
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="form-navigation">
+            <button type="button" class="btn-secondary" id="prevBtn" onclick="changeStep(-1)" style="display: none;">
+                ← Previous
+            </button>
+            <button type="button" class="btn-primary" id="nextBtn" onclick="changeStep(1)">
+                Next →
+            </button>
+            <button type="submit" class="btn-primary" id="mintBtn" style="display: none;">
+                🔨 Mint Invoice NFT
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+let currentStep = 1;
+
+function changeStep(direction) {
+    const currentStepEl = document.querySelector(`.form-step[data-step="${currentStep}"]`);
+    
+    // Validate current step
+    if (direction > 0) {
+        const inputs = currentStepEl.querySelectorAll('input[required], select[required], textarea[required]');
+        let valid = true;
+        inputs.forEach(input => {
+            if (!input.checkValidity()) {
+                input.reportValidity();
+                valid = false;
+            }
+        });
+        if (!valid) return;
+    }
+    
+    // Update step
+    currentStep += direction;
+    
+    // Update UI
+    document.querySelectorAll('.form-step').forEach(step => {
+        step.classList.remove('active');
+    });
+    document.querySelectorAll('.steps-indicator .step').forEach(step => {
+        step.classList.remove('active');
+    });
+    
+    document.querySelector(`.form-step[data-step="${currentStep}"]`).classList.add('active');
+    document.querySelector(`.steps-indicator .step[data-step="${currentStep}"]`).classList.add('active');
+    
+    // Update buttons
+    document.getElementById('prevBtn').style.display = currentStep === 1 ? 'none' : 'block';
+    document.getElementById('nextBtn').style.display = currentStep === 3 ? 'none' : 'block';
+    document.getElementById('mintBtn').style.display = currentStep === 3 ? 'block' : 'none';
+    
+    // Update review on step 3
+    if (currentStep === 3) {
+        updateReview();
+    }
+}
+
+function updateReview() {
+    document.getElementById('review_invoice_number').textContent = 
+        document.getElementById('invoice_number').value;
+    document.getElementById('review_amount').textContent = 
+        document.getElementById('amount').value + ' ETH';
+    document.getElementById('review_buyer').textContent = 
+        document.getElementById('buyer_name').value;
+    document.getElementById('review_due_date').textContent = 
+        document.getElementById('due_date').value;
+}
+
+document.getElementById('invoiceForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const mintBtn = document.getElementById('mintBtn');
+    mintBtn.disabled = true;
+    mintBtn.innerHTML = '⏳ Minting...';
+    
+    // Submit form
+    e.target.submit();
+});
+</script>
+{% endblock %}

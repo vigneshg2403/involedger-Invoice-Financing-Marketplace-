@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Involedger</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="logo">🔗 Involedger</div>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/register">Register</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div style="max-width: 500px; margin: 4rem auto;">
+            <div class="card">
+                <h2 style="color: #00ff88; margin-bottom: 1.5rem; text-align: center;">Login to Involedger</h2>
+                
+                <div id="status-message"></div>
+                
+                <form id="login-form" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    
+                    <button type="submit" class="btn" style="width: 100%;">Login</button>
+                </form>
+                
+                <p style="text-align: center; margin-top: 1.5rem; color: #a0a0a0;">
+                    Don't have an account? <a href="/register" style="color: #00ff88;">Register here</a>
+                </p>
+
+                <div style="margin-top: 2rem; padding: 1rem; background: rgba(0, 204, 255, 0.1); border-radius: 8px;">
+                    <h4 style="color: #00ccff; margin-bottom: 0.5rem;">Demo Accounts:</h4>
+                    <p style="color: #a0a0a0; font-size: 0.9rem;">
+                        MSME: <strong>demo_msme</strong> / msme123<br>
+                        Investor: <strong>demo_investor</strong> / investor123
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus('✅ Login successful! Redirecting...', 'success');
+                    
+                    setTimeout(() => {
+                        if (data.user_type === 'msme') {
+                            window.location.href = '/msme-dashboard';
+                        } else if (data.user_type === 'investor') {
+                            window.location.href = '/investor-dashboard';
+                        }
+                    }, 1000);
+                } else {
+                    showStatus('❌ ' + data.message, 'error');
+                }
+            } catch (error) {
+                showStatus('❌ Error: ' + error.message, 'error');
+            }
+        }
+        
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('status-message');
+            statusEl.className = 'status-message ' + type;
+            statusEl.textContent = message;
+            statusEl.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
